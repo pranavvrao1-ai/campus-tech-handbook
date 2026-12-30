@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Pre-commit quality gate for staged Markdown (.md) and text (.txt) files.
+# Compatible with Git Bash on Windows (LF line endings).
+
+set -u
+
+MAX_LINE_LENGTH=80
+FAILED=0
+CHECKED_COUNT=0
+
+check_staged_file() {
+  local file="$1"
+  local line_num=0
+  local line=""
+  local clean_line=""
+
+  while IFS= read -r line || [ -n "$line" ]; do
+    line_num=$((line_num + 1))
+    # Strip trailing CR if present so checks behave consistently on Windows
+    clean_line="${line%$'\r'}"
+
+    # A. Formatting: reject trailing spaces or tabs
+    if [[ "$clean_line" =~ [[:blank:]]$ ]]; then
+      echo "ERROR: Trailing whitespace in '$file' at line $line_num." >&2
+      FAILED=1
+    fi
+
+    # B. Line length: reject lines exceeding 80 characters
+    if [ "${#clean_line}" -gt "$MAX_LINE_LENGTH" ]; then
+      echo "ERROR: Line exceeds $MAX_LINE_LENGTH chars (${#clean_line}) in '$file' at line $line_num." >&2
+      FAILED=1
+    fi
+
+    # C. Secret detection: non-empty assignments to API_KEY, SECRET_KEY, ACCESS_TOKEN
+    if [[ "$clean_line" =~ (^|[^A-Za-z0-9_])(API_KEY|SECRET_KEY|ACCESS_TOKEN)[[:space:]]*[:=][[:space:]]*(.*)$ ]]; then
+      local key_name="${BASH_REMATCH[2]}"
+      local raw_val="${BASH_REMATCH[3]}"
+      # Trim leading/trailing whitespace from value
+      raw_val="${raw_val#"${raw_val%%[![:space:]]*}"}"
+      raw_val="${raw_val%"${raw_val##*[![:space:]]}"}"
+      # Strip matching surrounding quotes if present
+      if [[ "$raw_val" =~ ^\"(.*)\"$ ]]; then
+        raw_val="${BASH_REMATCH[1]}"
+      elif [[ "$raw_val" =~ ^\'(.*)\'$ ]]; then
+        raw_val="${BASH_REMATCH[1]}"
+      fi
+      if [ -n "$raw_val" ]; then
+        echo "ERROR: Possible secret ($key_name) detected in '$file' at line $line_num." >&2
+        FAILED=1
+      fi
+    fi
+  done < <(git show ":$file")
+}
+
+# Inspect staged Added, Copied, Modified, or Renamed files (ignore Deleted)
+while IFS= read -r -d '' file; do
+  case "$file" in
+    *.md|*.txt|*.MD|*.TXT)
+      CHECKED_COUNT=$((CHECKED_COUNT + 1))
+      check_staged_file "$file"
+      ;;
+  esac
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [ "$FAILED" -ne 0 ]; then
+  echo "Pre-commit quality gate failed. Please fix the issues above." >&2
+  exit 1
+fi
+
+if [ "$CHECKED_COUNT" -eq 0 ]; then
+  echo "All text-file checks passed (no staged .md or .txt files)."
+else
+  echo "All text-file checks passed."
+fi
+
+exit 0

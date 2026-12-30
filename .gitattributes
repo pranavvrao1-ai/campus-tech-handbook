@@ -1,0 +1,17 @@
+# Set default behavior to normalize line endings to LF
+* text=auto eol=lf
+
+# Shell scripts and Git hooks must use LF
+*.sh text eol=lf
+hooks/* text eol=lf
+
+# YAML and workflow files must use LF
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Documentation and plain text files
+*.md text eol=lf
+*.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.gitkeep text eol=lf

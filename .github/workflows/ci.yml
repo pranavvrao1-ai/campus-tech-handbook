@@ -1,0 +1,47 @@
+name: Campus Tech Handbook CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Repository and Content
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify required files exist
+        run: |
+          required_files=(
+            "README.md"
+            "CONTRIBUTING.md"
+            ".gitignore"
+            ".gitattributes"
+            "project.txt"
+            "docs/.gitkeep"
+            "hooks/pre-commit"
+            "tests/expected.txt"
+            ".github/workflows/ci.yml"
+          )
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required file: $file"
+              exit 1
+            fi
+          done
+          echo "All required files are present."
+
+      - name: Compare project.txt against tests/expected.txt
+        run: |
+          diff -u --strip-trailing-cr tests/expected.txt project.txt
+          echo "Content verification passed."

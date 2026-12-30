@@ -1,0 +1,46 @@
+# Windows system files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE and editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Temporary and backup files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.log
+
+# Build, cache, and archive artifacts
+*.zip
+*.tar.gz
+*.tgz
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+build/
+
+# Environment and secret files
+.env
+.env.*
+*.pem
+*.key
+*.crt
+credentials.json
