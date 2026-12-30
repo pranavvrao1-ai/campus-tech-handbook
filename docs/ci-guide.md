@@ -208,8 +208,9 @@ On GitHub, each workflow run ends with one of two main statuses:
 
 - **Green checkmark (Success):** Every step in `Verify Repository and
   Content` exited with code `0`. All 9 required files exist and
-  `project.txt` matches `tests/expected.txt`. Your pull request is safe to
-  review and merge.
+  `project.txt` matches `tests/expected.txt`. The file and content checks
+  passed. A peer still needs to review and approve the changes before
+  merging.
 - **Red cross (Failure):** At least one step exited with a non-zero code
   (such as `1`). Either a required file is missing or `project.txt` differs
   from `tests/expected.txt`. Fix the issue on your feature branch before
@@ -265,13 +266,15 @@ request to jump directly to the logs.
 You can test both CI checks in Git Bash before you push:
 
 ```bash
-for f in README.md CONTRIBUTING.md .gitignore .gitattributes \
-  project.txt docs/.gitkeep hooks/pre-commit tests/expected.txt \
-  .github/workflows/ci.yml; do
-  test -f "$f" || echo "Missing: $f"
-done
+(
+  for f in README.md CONTRIBUTING.md .gitignore .gitattributes \
+    project.txt docs/.gitkeep hooks/pre-commit tests/expected.txt \
+    .github/workflows/ci.yml; do
+    test -f "$f" || { echo "Missing: $f"; exit 1; }
+  done
 
-diff -u --strip-trailing-cr tests/expected.txt project.txt
+  diff -u --strip-trailing-cr tests/expected.txt project.txt
+)
 ```
 
 ## 12. Conclusion
