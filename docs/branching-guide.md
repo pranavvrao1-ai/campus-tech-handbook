@@ -167,6 +167,10 @@ A **Pull Request (PR)** proposes merging changes from your feature branch into
 another branch on GitHub. It gives teammates a place to inspect diffs, run
 automated CI checks, and discuss improvements before merging.
 
+Creating a Pull Request does **not** automatically merge your changes into the
+target branch. The merge must be performed separately only after peer review,
+approval, and successful CI checks.
+
 ### Base vs. Compare Branches
 
 - **Base branch:** The destination branch that will receive your changes
