@@ -1,2 +1,2 @@
 PROJECT: Campus Tech Handbook
-STATUS: READY
+STATUS: BROKEN
